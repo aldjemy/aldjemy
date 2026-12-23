@@ -22,12 +22,16 @@ def foreign_key(field):
         raise NotImplementedError("Composite Foreign keys are not supported")
 
     if target_field is None:
-        target_field = target.pk.column
+        target_column = target.pk
+    else:
+        target_column = target.get_field(target_field)
 
-    target_internal_type = target.get_field(target_field).get_internal_type()
-    target_type = DATA_TYPES[target_internal_type](field)
+    target_type = DATA_TYPES[target_column.get_internal_type()](target_column)
+    while isinstance(target_type, tuple):
+        # A foreign key to another foreign key: use its column type only.
+        target_type = target_type[0]
 
-    return target_type, ForeignKey("%s.%s" % (target_table, target_field))
+    return target_type, ForeignKey("%s.%s" % (target_table, target_column.column))
 
 
 def array_type(field):
