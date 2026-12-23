@@ -14,6 +14,7 @@ from aldjemy_test.sample.models import (
     Chapter,
     Item,
     Log,
+    OneToOnePrimaryKeySource,
     Person,
     RelatedToItemViaPrimaryKey,
     RelatedToItemViaUniqueField,
@@ -146,6 +147,20 @@ class TestForeignKey:
         assert foreign_column.table is item_table
         assert foreign_column.name == "id"
         assert foreign_column.type == item_table.c.id.type
+
+    def test_foreign_key_to_one_to_one_primary_key(self):
+        """Make sure foreign keys to a OneToOneField primary key work."""
+        metadata = MetaData(schema="unique")
+        sa_models = construct_models(metadata)
+        through = OneToOnePrimaryKeySource._meta.get_field("items").remote_field.through
+        table = sa_models[through].__table__
+        source_table = sa_models[OneToOnePrimaryKeySource].__table__
+        assert len(table.foreign_keys) == 2
+        foreign_key = next(
+            fk for fk in table.foreign_keys if fk.column.table is source_table
+        )
+        assert foreign_key.column.name == "target_id"
+        assert foreign_key.column.type == source_table.c.target_id.type
 
     def test_foreign_key_through_unique_field(self):
         """Make sure that foreign keys to unique but non primary columns work."""

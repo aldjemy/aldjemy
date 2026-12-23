@@ -113,3 +113,16 @@ class RelatedToItemViaPrimaryKey(models.Model):
 
 class RelatedToItemViaUniqueField(models.Model):
     item = models.ForeignKey(Item, to_field="legacy_id", on_delete=models.CASCADE)
+
+
+class OneToOnePrimaryKeyTarget(models.Model):
+    name = models.CharField(max_length=100)
+
+
+class OneToOnePrimaryKeySource(models.Model):
+    target = models.OneToOneField(
+        OneToOnePrimaryKeyTarget,
+        primary_key=True,
+        on_delete=models.CASCADE,
+    )
+    items = models.ManyToManyField(Item)

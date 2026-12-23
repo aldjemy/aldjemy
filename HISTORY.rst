@@ -1,6 +1,11 @@
 3.3 (TBD)
 +++++++++
 
+Fixes:
+
+* Fix a ``RecursionError`` for models that have a ``OneToOneField`` as the
+  primary key and a ``ManyToManyField``.
+
 Maintenance:
 
 * Reorganize tests
